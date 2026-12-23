@@ -1,0 +1,13 @@
+@{
+    var action = ViewContext.RouteData.Values["action"]?.ToString();
+}
+<div class="d-flex flex-wrap gap-2 mb-4">
+    <a class="btn btn-sm @(action == "Home" ? "btn-dark" : "btn-outline-dark")" asp-controller="Admin" asp-action="Home">Overview</a>
+    <a class="btn btn-sm @(action == "Users" ? "btn-dark" : "btn-outline-dark")" asp-controller="Admin" asp-action="Users">Users</a>
+    <a class="btn btn-sm @(action is "Mentors" or "Mentor" ? "btn-dark" : "btn-outline-dark")" asp-controller="Admin" asp-action="Mentors">Mentors</a>
+    <a class="btn btn-sm @(action is "Students" or "Student" ? "btn-dark" : "btn-outline-dark")" asp-controller="Admin" asp-action="Students">Students</a>
+    <a class="btn btn-sm @(action is "Courses" or "Course" or "CreateCourse" ? "btn-dark" : "btn-outline-dark")" asp-controller="Admin" asp-action="Courses">Courses</a>
+    <a class="btn btn-sm @(action == "Chats" ? "btn-dark" : "btn-outline-dark")" asp-controller="Admin" asp-action="Chats">Chats</a>
+    <a class="btn btn-sm @(action == "Announcements" ? "btn-dark" : "btn-outline-dark")" asp-controller="Admin" asp-action="Announcements">Announcements</a>
+    <a class="btn btn-sm @(action == "Marks" ? "btn-dark" : "btn-outline-dark")" asp-controller="Admin" asp-action="Marks">Marks</a>
+</div>

@@ -1,15 +1,16 @@
 @model CoursePortal.Models.ViewModels.MentorHomeViewModel
 @{
     ViewData["Title"] = "Mentor Home";
+    var pending = Model.Enrollments.Where(e => e.Status == EnrollmentStatuses.Pending).ToList();
 }
 
-<section class="bg-light py-4">
+<section class="page-hero py-4">
     <div class="container">
         <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill px-3 py-2 mb-2">
             Mentor Dashboard
         </span>
         <h1 class="fw-bold mb-1">Mentor Home</h1>
-        <p class="text-secondary mb-0">Overview of courses, students, and enrollments.</p>
+        <p class="text-secondary mb-0">Manage your courses, student requests, chat, and announcements.</p>
     </div>
 </section>
 
@@ -17,21 +18,21 @@
 
     <div class="row g-3 mb-5">
         <div class="col-md-4">
-            <div class="bg-light rounded-4 p-4 border">
-                <small class="text-secondary">Courses</small>
-                <h2 class="fw-bold mt-2 mb-0">@Model.Courses.Count()</h2>
+            <div class="stat-tile">
+                <small>Courses</small>
+                <h2>@Model.Courses.Count()</h2>
             </div>
         </div>
         <div class="col-md-4">
-            <div class="bg-light rounded-4 p-4 border">
-                <small class="text-secondary">Students</small>
-                <h2 class="fw-bold mt-2 mb-0">@Model.Students.Count()</h2>
+            <div class="stat-tile">
+                <small>Students</small>
+                <h2>@Model.Students.Count()</h2>
             </div>
         </div>
         <div class="col-md-4">
-            <div class="bg-light rounded-4 p-4 border">
-                <small class="text-secondary">Enrollments</small>
-                <h2 class="fw-bold mt-2 mb-0">@Model.Enrollments.Count()</h2>
+            <div class="stat-tile">
+                <small>Pending requests</small>
+                <h2>@pending.Count</h2>
             </div>
         </div>
     </div>
@@ -40,22 +41,20 @@
     {
         <div class="alert alert-success rounded-3 mb-4">@TempData["Success"]</div>
     }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger rounded-3 mb-4">@TempData["Error"]</div>
+    }
 
-    <!-- Courses -->
     <div class="mb-5">
-
         <div class="d-flex justify-content-between align-items-center mb-3">
-
-            <h3 class="fw-bold mb-0">Courses</h3>
-
+            <h3 class="fw-bold mb-0">My Courses</h3>
             <a asp-action="CreateCourse" class="btn btn-primary">
-                <i class="bi bi-plus-circle me-1"></i>
                 Create New Course
             </a>
-
         </div>
-        
-        <div class="card border shadow-sm rounded-4 overflow-hidden">
+
+        <div class="table-shell">
             <div class="table-responsive">
                 <table class="table table-hover mb-0 align-middle">
                     <thead class="table-light">
@@ -65,62 +64,45 @@
                         <th>Category</th>
                         <th>Credits</th>
                         <th>Status</th>
+                        <th></th>
                     </tr>
                     </thead>
                     <tbody>
-                    @foreach (var course in Model.Courses)
+                    @if (!Model.Courses.Any())
                     {
                         <tr>
-                            <td>@course.CourseCode</td>
-                            <td class="fw-semibold">@course.CourseName</td>
-                            <td>@course.Category</td>
-                            <td>@course.Credits</td>
-                            <td>
-                                @if (course.IsActive)
-                                {
-                                    <span class="badge bg-primary">Active</span>
-                                }
-                                else
-                                {
-                                    <span class="badge bg-secondary">Inactive</span>
-                                }
-                            </td>
-                        </tr>
-                    }
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    </div>
-
-    <!-- Students -->
-    <div class="mb-5">
-        <h3 class="fw-bold mb-3">Students</h3>
-        <div class="card border shadow-sm rounded-4 overflow-hidden">
-            <div class="table-responsive">
-                <table class="table table-hover mb-0 align-middle">
-                    <thead class="table-light">
-                    <tr>
-                        <th>Name</th>
-                        <th>Email</th>
-                        <th>Registered</th>
-                    </tr>
-                    </thead>
-                    <tbody>
-                    @if (!Model.Students.Any())
-                    {
-                        <tr>
-                            <td colspan="3" class="text-secondary p-4">No students registered yet.</td>
+                            <td colspan="6" class="text-secondary p-4">You have not created any courses yet.</td>
                         </tr>
                     }
                     else
                     {
-                        @foreach (var student in Model.Students)
+                        @foreach (var course in Model.Courses)
                         {
                             <tr>
-                                <td class="fw-semibold">@student.FirstName @student.LastName</td>
-                                <td>@student.Email</td>
-                                <td>@student.RegistrationDate.ToString("MMM dd, yyyy")</td>
+                                <td>@course.CourseCode</td>
+                                <td class="fw-semibold">@course.CourseName</td>
+                                <td>@course.Category</td>
+                                <td>@course.Credits</td>
+                                <td>
+                                    @if (course.IsActive)
+                                    {
+                                        <span class="badge bg-primary">Active</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">Inactive</span>
+                                    }
+                                </td>
+                                <td class="text-end">
+                                    <a class="btn btn-sm btn-outline-primary"
+                                       asp-action="Manage" asp-route-id="@course.CourseId">Manage</a>
+                                    <a class="btn btn-sm btn-primary"
+                                       asp-controller="Course" asp-action="Chat" asp-route-id="@course.CourseId">Chat</a>
+                                    <a class="btn btn-sm btn-outline-secondary"
+                                       asp-controller="Course" asp-action="Announcements" asp-route-id="@course.CourseId">Notices</a>
+                                    <a class="btn btn-sm btn-outline-secondary"
+                                       asp-controller="Course" asp-action="Marks" asp-route-id="@course.CourseId">Marks</a>
+                                </td>
                             </tr>
                         }
                     }
@@ -130,10 +112,58 @@
         </div>
     </div>
 
-    <!-- Enrollments -->
+    <div class="mb-5">
+        <h3 class="fw-bold mb-3">Pending requests</h3>
+        <div class="table-shell">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0 align-middle">
+                    <thead class="table-light">
+                    <tr>
+                        <th>Student</th>
+                        <th>Course</th>
+                        <th>Date</th>
+                        <th></th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    @if (!pending.Any())
+                    {
+                        <tr>
+                            <td colspan="4" class="text-secondary p-4">No pending requests.</td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var item in pending)
+                        {
+                            <tr>
+                                <td class="fw-semibold">@item.StudentName</td>
+                                <td>@item.CourseName (@item.CourseCode)</td>
+                                <td>@item.EnrollmentDate.ToString("MMM dd, yyyy")</td>
+                                <td class="text-end">
+                                    <form asp-action="Approve" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="enrollmentId" value="@item.EnrollmentId"/>
+                                        <button type="submit" class="btn btn-sm btn-success">Approve</button>
+                                    </form>
+                                    <form asp-action="Reject" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="enrollmentId" value="@item.EnrollmentId"/>
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Reject</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
     <div>
         <h3 class="fw-bold mb-3">Enrollments</h3>
-        <div class="card border shadow-sm rounded-4 overflow-hidden">
+        <div class="table-shell">
             <div class="table-responsive">
                 <table class="table table-hover mb-0 align-middle">
                     <thead class="table-light">
@@ -155,11 +185,17 @@
                     {
                         @foreach (var item in Model.Enrollments)
                         {
+                            var badgeClass = item.Status switch
+                            {
+                                EnrollmentStatuses.Enrolled => "bg-success",
+                                EnrollmentStatuses.Pending => "bg-warning text-dark",
+                                _ => "bg-secondary"
+                            };
                             <tr>
                                 <td class="fw-semibold">@item.StudentName</td>
                                 <td>@item.CourseName (@item.CourseCode)</td>
                                 <td>@item.EnrollmentDate.ToString("MMM dd, yyyy")</td>
-                                <td><span class="badge bg-success">@item.Status</span></td>
+                                <td><span class="badge @badgeClass">@item.Status</span></td>
                             </tr>
                         }
                     }

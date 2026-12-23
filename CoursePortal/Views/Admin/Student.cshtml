@@ -1,0 +1,45 @@
+@model CoursePortal.Models.ViewModels.AdminStudentDetailsViewModel
+@{
+    ViewData["Title"] = Model.Student.Email;
+}
+
+<section class="admin-hero py-4">
+    <div class="container">
+        <a asp-action="Students" class="text-white-50 text-decoration-none small">&larr; Students</a>
+        <h1 class="fw-bold mb-1 mt-2 text-white">@Model.Student.FirstName @Model.Student.LastName</h1>
+        <p class="mb-0 text-white-50">@Model.Student.Email</p>
+    </div>
+</section>
+
+<div class="container py-5">
+    <partial name="_AdminNav"/>
+    <div class="card border shadow-sm rounded-4 overflow-hidden">
+        <table class="table mb-0">
+            <thead class="table-light">
+            <tr>
+                <th>Course</th>
+                <th>Status</th>
+                <th>Date</th>
+                <th>Total marks</th>
+                <th></th>
+            </tr>
+            </thead>
+            <tbody>
+            @foreach (var item in Model.Enrollments)
+            {
+                <tr>
+                    <td>@item.CourseName</td>
+                    <td>@item.Status</td>
+                    <td>@item.EnrollmentDate.ToString("MMM dd, yyyy")</td>
+                    <td>@(item.TotalMarks == null ? "—" : CourseMarks.FormatOutOf(item.TotalMarks, CourseMarks.TotalMax))</td>
+                    <td class="text-end">
+                        <a asp-action="Course" asp-route-id="@item.CourseId">Open course</a>
+                        ·
+                        <a asp-controller="Course" asp-action="Marks" asp-route-id="@item.CourseId">Marks</a>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>

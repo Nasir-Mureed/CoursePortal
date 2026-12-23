@@ -1,0 +1,73 @@
+@model CoursePortal.Models.ViewModels.CourseChatViewModel
+@{
+    ViewData["Title"] = $"{Model.Course.CourseName} Chat";
+    ViewBag.CourseId = Model.Course.CourseId;
+    ViewBag.WorkspacePage = "Chat";
+    ViewBag.IsAdmin = Model.IsAdmin;
+    ViewBag.IsMentor = Model.IsMentor;
+}
+
+<section class="page-hero py-4">
+    <div class="container">
+        <a asp-controller="@(Model.IsAdmin ? "Admin" : Model.IsMentor ? "Mentor" : "Student")" asp-action="Home" class="text-decoration-none small">&larr; Home</a>
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mt-2">
+            <div>
+                <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-2 mb-2">Class conversation</span>
+                <h1 class="fw-bold mb-1">@Model.Course.CourseName</h1>
+                <p class="text-secondary mb-0">@Model.Course.CourseCode · Ask questions and follow the class discussion.</p>
+            </div>
+            <partial name="_CourseWorkspaceNav"/>
+        </div>
+    </div>
+</section>
+
+<div class="container py-4 py-lg-5">
+    <div class="classroom-shell">
+        <div class="classroom-toolbar">
+            <strong>Group chat</strong>
+            <span class="text-secondary small">Signed in as @Model.DisplayName</span>
+        </div>
+        <div id="chatMessages" class="course-chat-log">
+            @if (!Model.Messages.Any())
+            {
+                <p class="text-secondary mb-0" id="chatEmpty">No messages yet. Start the conversation.</p>
+            }
+            @foreach (var message in Model.Messages)
+            {
+                var mine = message.SenderUserId == Model.CurrentUserId;
+                var roleClass = message.SenderRole.Equals("Mentor", StringComparison.OrdinalIgnoreCase) ? "mentor"
+                    : message.SenderRole.Equals("Admin", StringComparison.OrdinalIgnoreCase) ? "admin"
+                    : "student";
+                <div class="chat-row @roleClass @(mine ? "mine" : "")">
+                    <div class="chat-avatar">@UiText.Initials(message.SenderName)</div>
+                    <div class="chat-bubble">
+                        <div class="chat-meta">
+                            <strong>@(mine ? "You" : message.SenderName)</strong>
+                            <span class="role-pill">@message.SenderRole</span>
+                            <small class="text-secondary">@message.SentAt.ToLocalTime().ToString("MMM dd, HH:mm")</small>
+                        </div>
+                        <p>@message.Body</p>
+                    </div>
+                </div>
+            }
+        </div>
+        <form id="chatForm" class="chat-composer">
+            <div class="input-group">
+                <input id="chatInput" class="form-control" maxlength="2000" placeholder="Write a message to the class" autocomplete="off"/>
+                <button class="btn btn-primary px-4" type="submit">Send</button>
+            </div>
+            <div id="chatError" class="text-danger small mt-2 d-none"></div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/lib/microsoft-signalr/signalr.min.js"></script>
+    <script>
+        window.courseChat = {
+            courseId: @Model.Course.CourseId,
+            currentUserId: "@Model.CurrentUserId"
+        };
+    </script>
+    <script src="~/js/course-chat.js" asp-append-version="true"></script>
+}

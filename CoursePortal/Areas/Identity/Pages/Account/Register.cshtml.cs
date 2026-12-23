@@ -81,6 +81,9 @@ public class RegisterModel : PageModel
         if (Input.Role is not (RoleHomeRedirect.Student or RoleHomeRedirect.Mentor))
             ModelState.AddModelError("Input.Role", "Please select Student or Mentor.");
 
+        if (string.Equals(Input.Email, AdminSeed.DefaultEmail, StringComparison.OrdinalIgnoreCase))
+            ModelState.AddModelError("Input.Email", "This email is reserved for the platform admin.");
+
         if (!ModelState.IsValid)
             return Page();
 

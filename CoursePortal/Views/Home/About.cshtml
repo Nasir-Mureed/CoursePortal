@@ -1,217 +1,134 @@
-@page
+@{
+    ViewData["Title"] = "About";
+}
 
-
-<style>
-    .about-hero {
-        background: linear-gradient(135deg, #155eef, #063da8);
-        color: white;
-        padding: 75px 20px;
-        text-align: center;
-    }
-
-    .about-section {
-        padding: 65px 0;
-    }
-
-    .about-card {
-        border: none;
-        border-radius: 14px;
-        padding: 30px 20px;
-        height: 100%;
-        box-shadow: 0 5px 25px rgba(0,0,0,0.06);
-        transition: 0.3s;
-    }
-
-    .about-card:hover {
-        transform: translateY(-5px);
-    }
-
-    .about-icon {
-        font-size: 38px;
-        margin-bottom: 15px;
-    }
-
-    .about-text {
-        color: #667085;
-        line-height: 1.8;
-    }
-
-    .tech-badge {
-        background: #edf3ff;
-        color: #155eef;
-        padding: 10px 18px;
-        border-radius: 8px;
-        display: inline-block;
-        margin: 6px;
-        font-weight: 600;
-    }
-</style>
-
-<!-- Hero Section -->
-<section class="about-hero">
-    <div class="container">
-        <h1 class="display-4 fw-bold">About CoursePortal</h1>
-        <p class="lead mt-3">
-            Simplifying course management, empowering students.
+<section class="page-hero py-5">
+    <div class="container py-lg-4 text-center">
+        <h1 class="display-5 fw-bold">About CoursePortal</h1>
+        <p class="lead text-secondary mt-3 mb-0">
+            A simple classroom portal for students, mentors, and platform admins.
         </p>
     </div>
 </section>
 
-<!-- Introduction -->
-<section class="about-section">
+<section class="py-5">
     <div class="container">
         <div class="row align-items-center g-5">
-
             <div class="col-md-6">
                 <h2 class="fw-bold mb-3">What is CoursePortal?</h2>
-
-                <p class="about-text">
-                    CoursePortal is a web-based Student Course Management
-                    System designed to make academic management easier
-                    and more organized.
+                <p class="text-secondary" style="line-height: 1.8;">
+                    CoursePortal is a web-based course platform. Students browse active
+                    courses and send enrollment requests. Mentors own their classes,
+                    approve seats, talk with the group, and post announcements.
                 </p>
-
-                <p class="about-text">
-                    It provides administrators with tools to manage
-                    students, courses, and enrollments, while students
-                    can explore available courses and manage their
-                    own enrollments through a simple interface.
+                <p class="text-secondary mb-0" style="line-height: 1.8;">
+                    Platform admins oversee users, courses, enrollments, chats,
+                    and announcements across the whole site.
                 </p>
             </div>
-
             <div class="col-md-6">
-                <div class="bg-light rounded-4 p-5 text-center">
-                    <div style="font-size: 85px;">🎓</div>
+                <div class="course-card p-5 text-center">
+                    <div class="fs-1">🎓</div>
                     <h3 class="fw-bold text-primary mt-3">CoursePortal</h3>
-                    <p class="text-muted mb-0">
-                        Learn. Manage. Grow.
-                    </p>
+                    <p class="text-muted mb-0">Learn. Ask. Grow.</p>
                 </div>
             </div>
-
         </div>
     </div>
 </section>
 
-<!-- Mission and Vision -->
-<section class="bg-light about-section">
+<section class="py-5 bg-white border-top border-bottom">
     <div class="container">
-
         <div class="text-center mb-5">
             <h2 class="fw-bold">Our Mission & Vision</h2>
-            <p class="about-text">
-                Making academic course management simple and accessible.
-            </p>
+            <p class="text-secondary">Making academic course work simple and accessible.</p>
         </div>
-
         <div class="row g-4">
-
             <div class="col-md-6">
-                <div class="about-card text-center bg-white">
+                <div class="course-card p-4 h-100">
                     <h4 class="fw-bold">Our Mission</h4>
-                    <p class="about-text">
-                        To provide an organized platform that reduces
-                        manual academic work and simplifies student
-                        and course management.
+                    <p class="text-secondary mb-0" style="line-height: 1.8;">
+                        To give students and mentors one organized place for courses,
+                        requests, class conversation, and official notices.
                     </p>
                 </div>
             </div>
-
             <div class="col-md-6">
-                <div class="about-card text-center bg-white">
+                <div class="course-card p-4 h-100">
                     <h4 class="fw-bold">Our Vision</h4>
-                    <p class="about-text">
-                        To create a user-friendly academic environment
-                        where administrators and students can manage
-                        their activities efficiently.
+                    <p class="text-secondary mb-0" style="line-height: 1.8;">
+                        A clear academic environment where each class stays with its
+                        mentor and enrolled students, and the platform stays easy to use.
                     </p>
                 </div>
             </div>
-
         </div>
     </div>
 </section>
 
-<!-- Features -->
-<section class="about-section">
+<section class="py-5">
     <div class="container">
-
         <div class="text-center mb-5">
             <h2 class="fw-bold">What We Offer</h2>
-            <p class="about-text">
-                Everything needed for basic course management.
-            </p>
+            <p class="text-secondary">The tools a class needs after enrollment.</p>
         </div>
-
         <div class="row g-4">
-
             <div class="col-md-4">
-                <div class="about-card text-center">
-                    <div class="about-icon">👨‍🎓</div>
-                    <h5 class="fw-bold">Student Management</h5>
-                    <p class="about-text">
-                        Manage student profiles and academic information.
-                    </p>
+                <div class="course-card p-4 h-100 text-center">
+                    <div class="fs-2 mb-3">📝</div>
+                    <h5 class="fw-bold">Enrollment requests</h5>
+                    <p class="text-secondary mb-0">Students request a course. The owning mentor decides who joins.</p>
                 </div>
             </div>
-
             <div class="col-md-4">
-                <div class="about-card text-center">
-                    <div class="about-icon">📚</div>
-                    <h5 class="fw-bold">Course Management</h5>
-                    <p class="about-text">
-                        Organize courses and maintain course details.
-                    </p>
+                <div class="course-card p-4 h-100 text-center">
+                    <div class="fs-2 mb-3">💬</div>
+                    <h5 class="fw-bold">Class chat</h5>
+                    <p class="text-secondary mb-0">A live group conversation for the mentor and enrolled students.</p>
                 </div>
             </div>
-
             <div class="col-md-4">
-                <div class="about-card text-center">
-                    <div class="about-icon">📝</div>
-                    <h5 class="fw-bold">Easy Enrollment</h5>
-                    <p class="about-text">
-                        Allow students to browse and enroll in courses.
-                    </p>
+                <div class="course-card p-4 h-100 text-center">
+                    <div class="fs-2 mb-3">📢</div>
+                    <h5 class="fw-bold">Announcements</h5>
+                    <p class="text-secondary mb-0">One-way class notices from the mentor, kept with the course.</p>
                 </div>
             </div>
-
+            <div class="col-md-4">
+                <div class="course-card p-4 h-100 text-center">
+                    <div class="fs-2 mb-3">📊</div>
+                    <h5 class="fw-bold">Mark sheets</h5>
+                    <p class="text-secondary mb-0">Sectional 25, midterm 35, and final 40, with a total out of 100.</p>
+                </div>
+            </div>
         </div>
     </div>
 </section>
 
-<!-- Technologies -->
-<section class="bg-light about-section">
+<section class="py-5 bg-white border-top">
     <div class="container text-center">
-
         <h2 class="fw-bold mb-3">Technologies We Use</h2>
-
-        <p class="about-text mb-4">
-            CoursePortal is built using modern web development technologies.
+        <p class="text-secondary mb-4">
+            CoursePortal is built with a focused ASP.NET Core stack.
         </p>
-
-        <div>
-            <span class="tech-badge">ASP.NET Core</span>
-            <span class="tech-badge">C#</span>
-            <span class="tech-badge">Entity Framework</span>
-            <span class="tech-badge">SQL Server</span>
-            <span class="tech-badge">Bootstrap 5</span>
-            <span class="tech-badge">HTML & CSS</span>
+        <div class="d-flex flex-wrap justify-content-center gap-2">
+            <span class="badge bg-primary-subtle text-primary px-3 py-2">ASP.NET Core 8</span>
+            <span class="badge bg-primary-subtle text-primary px-3 py-2">C#</span>
+            <span class="badge bg-primary-subtle text-primary px-3 py-2">ASP.NET Identity</span>
+            <span class="badge bg-primary-subtle text-primary px-3 py-2">Dapper</span>
+            <span class="badge bg-primary-subtle text-primary px-3 py-2">SQLite</span>
+            <span class="badge bg-primary-subtle text-primary px-3 py-2">SignalR</span>
+            <span class="badge bg-primary-subtle text-primary px-3 py-2">Bootstrap 5</span>
+            <span class="badge bg-primary-subtle text-primary px-3 py-2">HTML, CSS, JavaScript</span>
         </div>
-
     </div>
 </section>
 
-<!-- CTA -->
-<section class="about-section text-center">
+<section class="py-5 text-center">
     <div class="container">
         <h2 class="fw-bold">Ready to Get Started?</h2>
-
-        <p class="about-text">
-            Join CoursePortal and simplify your academic experience.
-        </p>
-
-        <a asp-area="Identity"
-           asp-page="/Account/Register"
+        <p class="text-secondary">Join CoursePortal as a student or mentor.</p>
+        <a asp-area="Identity" asp-page="/Account/Register"
            class="btn btn-primary btn-lg px-4 mt-3">
             Create Your Account
         </a>

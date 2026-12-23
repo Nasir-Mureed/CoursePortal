@@ -1,0 +1,85 @@
+@model CoursePortal.Models.ViewModels.CourseAnnouncementsViewModel
+@{
+    ViewData["Title"] = $"{Model.Course.CourseName} Announcements";
+    ViewBag.CourseId = Model.Course.CourseId;
+    ViewBag.WorkspacePage = "Announcements";
+    ViewBag.IsAdmin = Model.IsAdmin;
+    ViewBag.IsMentor = Model.IsMentor;
+}
+
+<section class="page-hero py-4">
+    <div class="container">
+        <a asp-controller="@(Model.IsAdmin ? "Admin" : Model.IsMentor ? "Mentor" : "Student")" asp-action="Home" class="text-decoration-none small">&larr; Home</a>
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mt-2">
+            <div>
+                <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-2 mb-2">Class notices</span>
+                <h1 class="fw-bold mb-1">@Model.Course.CourseName</h1>
+                <p class="text-secondary mb-0">@Model.Course.CourseCode · Important announcements from the mentor.</p>
+            </div>
+            <partial name="_CourseWorkspaceNav"/>
+        </div>
+    </div>
+</section>
+
+<div class="container py-4 py-lg-5">
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success rounded-3">@TempData["Success"]</div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger rounded-3">@TempData["Error"]</div>
+    }
+
+    @if (Model.IsMentor || Model.IsAdmin)
+    {
+        <div class="course-card mb-4">
+            <div class="p-4">
+                <h2 class="h5 fw-bold mb-1">Post a class announcement</h2>
+                <p class="text-secondary small mb-3">Students can read this notice. They cannot reply here.</p>
+                <form asp-action="PostAnnouncement" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="courseId" value="@Model.Course.CourseId"/>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold" for="title">Title</label>
+                        <input class="form-control" id="title" name="title" maxlength="200" required/>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold" for="body">Announcement</label>
+                        <textarea class="form-control" id="body" name="body" rows="4" maxlength="4000" required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Send to class</button>
+                </form>
+            </div>
+        </div>
+    }
+
+    <div id="announcementList" class="notice-board">
+        @if (!Model.Announcements.Any())
+        {
+            <div class="course-card" id="announcementEmpty">
+                <div class="p-4 text-secondary">No announcements yet.</div>
+            </div>
+        }
+        @foreach (var item in Model.Announcements)
+        {
+            <article class="notice-card">
+                <div class="d-flex justify-content-between gap-2 flex-wrap">
+                    <h2 class="fw-bold mb-1">@item.Title</h2>
+                    <small class="text-secondary">@item.PostedAt.ToLocalTime().ToString("MMM dd, yyyy HH:mm")</small>
+                </div>
+                <p class="mb-0 text-secondary">@item.Body</p>
+            </article>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/lib/microsoft-signalr/signalr.min.js"></script>
+    <script>
+        window.courseAnnouncements = {
+            courseId: @Model.Course.CourseId
+        };
+    </script>
+    <script src="~/js/course-announcements.js" asp-append-version="true"></script>
+}

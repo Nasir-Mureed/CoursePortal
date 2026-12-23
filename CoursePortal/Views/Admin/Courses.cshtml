@@ -1,0 +1,49 @@
+@model IEnumerable<CoursePortal.Models.Course>
+@{
+    ViewData["Title"] = "Courses";
+}
+
+<section class="admin-hero py-4">
+    <div class="container d-flex justify-content-between align-items-end flex-wrap gap-3">
+        <div>
+            <h1 class="fw-bold mb-1 text-white">Courses</h1>
+            <p class="mb-0 text-white-50">Every class on the platform.</p>
+        </div>
+        <a class="btn btn-warning" asp-action="CreateCourse">Create course</a>
+    </div>
+</section>
+
+<div class="container py-5">
+    <partial name="_AdminNav"/>
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success rounded-3">@TempData["Success"]</div>
+    }
+    <div class="card border shadow-sm rounded-4 overflow-hidden">
+        <table class="table table-hover mb-0 align-middle">
+            <thead class="table-light">
+            <tr>
+                <th>Course</th>
+                <th>Code</th>
+                <th>Category</th>
+                <th>Status</th>
+                <th></th>
+            </tr>
+            </thead>
+            <tbody>
+            @foreach (var course in Model)
+            {
+                <tr>
+                    <td class="fw-semibold">@course.CourseName</td>
+                    <td>@course.CourseCode</td>
+                    <td>@course.Category</td>
+                    <td>@(course.IsActive ? "Active" : "Inactive")</td>
+                    <td class="text-end">
+                        <a class="btn btn-sm btn-outline-dark" asp-action="Course" asp-route-id="@course.CourseId">Control</a>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>

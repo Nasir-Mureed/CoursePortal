@@ -1,0 +1,39 @@
+@model IEnumerable<CoursePortal.Models.CourseAnnouncement>
+@{
+    ViewData["Title"] = "Announcements";
+    var courses = ViewBag.Courses as Dictionary<int, string> ?? new Dictionary<int, string>();
+}
+
+<section class="admin-hero py-4">
+    <div class="container">
+        <h1 class="fw-bold mb-1 text-white">Announcements</h1>
+        <p class="mb-0 text-white-50">Every class announcement on the platform.</p>
+    </div>
+</section>
+
+<div class="container py-5">
+    <partial name="_AdminNav"/>
+    @if (!Model.Any())
+    {
+        <div class="card border shadow-sm rounded-4">
+            <div class="card-body p-4 text-secondary">No announcements yet.</div>
+        </div>
+    }
+    @foreach (var item in Model)
+    {
+        <div class="card border shadow-sm rounded-4 mb-3">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between gap-2">
+                    <h2 class="h5 fw-bold mb-1">@item.Title</h2>
+                    <small class="text-secondary">@item.PostedAt.ToLocalTime().ToString("MMM dd, yyyy HH:mm")</small>
+                </div>
+                <p class="text-secondary small mb-2">
+                    @(courses.TryGetValue(item.CourseId, out var name) ? name : $"Course {item.CourseId}")
+                    ·
+                    <a asp-controller="Course" asp-action="Announcements" asp-route-id="@item.CourseId">Open class page</a>
+                </p>
+                <p class="mb-0">@item.Body</p>
+            </div>
+        </div>
+    }
+</div>

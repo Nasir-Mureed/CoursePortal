@@ -1,0 +1,109 @@
+@model CoursePortal.Models.ViewModels.AdminDashboardViewModel
+@{
+    ViewData["Title"] = "Admin Dashboard";
+}
+
+<section class="admin-hero py-4">
+    <div class="container">
+        <span class="badge bg-warning text-dark rounded-pill px-3 py-2 mb-2">God mode</span>
+        <h1 class="fw-bold mb-1 text-white">Admin Dashboard</h1>
+        <p class="mb-0 text-white-50">Full control of mentors, classes, students, chats, and announcements.</p>
+    </div>
+</section>
+
+<div class="container py-5">
+    <partial name="_AdminNav"/>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success rounded-3">@TempData["Success"]</div>
+    }
+
+    <div class="row g-3 mb-5">
+        <div class="col-6 col-md-3"><div class="admin-stat"><small>Users</small><h2>@Model.UserCount</h2></div></div>
+        <div class="col-6 col-md-3"><div class="admin-stat"><small>Admins</small><h2>@Model.AdminCount</h2></div></div>
+        <div class="col-6 col-md-3"><div class="admin-stat"><small>Mentors</small><h2>@Model.MentorCount</h2></div></div>
+        <div class="col-6 col-md-3"><div class="admin-stat"><small>Students</small><h2>@Model.StudentCount</h2></div></div>
+        <div class="col-6 col-md-3"><div class="admin-stat"><small>Courses</small><h2>@Model.CourseCount</h2></div></div>
+        <div class="col-6 col-md-3"><div class="admin-stat"><small>Enrollments</small><h2>@Model.EnrollmentCount</h2></div></div>
+        <div class="col-6 col-md-3"><div class="admin-stat"><small>Pending</small><h2>@Model.PendingCount</h2></div></div>
+        <div class="col-6 col-md-3"><div class="admin-stat"><small>Chat messages</small><h2>@Model.MessageCount</h2></div></div>
+        <div class="col-6 col-md-3"><div class="admin-stat"><small>Announcements</small><h2>@Model.AnnouncementCount</h2></div></div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <h3 class="fw-bold mb-3">Courses</h3>
+            <div class="card border shadow-sm rounded-4 overflow-hidden">
+                <table class="table mb-0">
+                    <tbody>
+                    @foreach (var course in Model.Courses)
+                    {
+                        <tr>
+                            <td class="fw-semibold">@course.CourseName</td>
+                            <td>@course.CourseCode</td>
+                            <td class="text-end">
+                                <a asp-action="Course" asp-route-id="@course.CourseId">Open</a>
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <h3 class="fw-bold mb-3">Recent enrollments</h3>
+            <div class="card border shadow-sm rounded-4 overflow-hidden">
+                <table class="table mb-0">
+                    <tbody>
+                    @foreach (var item in Model.RecentEnrollments)
+                    {
+                        <tr>
+                            <td>@item.StudentName</td>
+                            <td>@item.CourseName</td>
+                            <td><span class="badge bg-secondary">@item.Status</span></td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <h3 class="fw-bold mb-3">Recent chat</h3>
+            <div class="card border shadow-sm rounded-4">
+                <div class="card-body">
+                    @if (!Model.RecentMessages.Any())
+                    {
+                        <p class="text-secondary mb-0">No chat messages yet.</p>
+                    }
+                    @foreach (var message in Model.RecentMessages)
+                    {
+                        <div class="mb-3">
+                            <strong>@message.SenderName</strong>
+                            <span class="text-secondary small">· course @message.CourseId</span>
+                            <p class="mb-0">@message.Body</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <h3 class="fw-bold mb-3">Recent announcements</h3>
+            <div class="card border shadow-sm rounded-4">
+                <div class="card-body">
+                    @if (!Model.RecentAnnouncements.Any())
+                    {
+                        <p class="text-secondary mb-0">No announcements yet.</p>
+                    }
+                    @foreach (var item in Model.RecentAnnouncements)
+                    {
+                        <div class="mb-3">
+                            <strong>@item.Title</strong>
+                            <p class="mb-0 text-secondary">@item.Body</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

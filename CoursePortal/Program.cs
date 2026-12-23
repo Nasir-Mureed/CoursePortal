@@ -1,4 +1,5 @@
 using CoursePortal.Data;
+using CoursePortal.Hubs;
 using CoursePortal.Models.Interfaces;
 using CoursePortal.Models.Repositories;
 using Microsoft.AspNetCore.Identity;
@@ -26,6 +27,7 @@ builder.Services.AddDefaultIdentity<IdentityUser>(options =>
 
 builder.Services.AddControllersWithViews();
 builder.Services.AddRazorPages();
+builder.Services.AddSignalR();
 
 // Dapper repositories
 builder.Services.AddScoped<ICourseRepository, CourseRepository>();
@@ -33,6 +35,8 @@ builder.Services.AddScoped<IStudentRepository, StudentRepository>();
 builder.Services.AddScoped<IEnrollmentRepository, EnrollmentRepository>();
 builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
 builder.Services.AddScoped<IInstructorRepository, InstructorRepository>();
+builder.Services.AddScoped<ICourseMessageRepository, CourseMessageRepository>();
+builder.Services.AddScoped<ICourseAnnouncementRepository, CourseAnnouncementRepository>();
 
 var app = builder.Build();
 
@@ -66,5 +70,6 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");
 app.MapRazorPages();
+app.MapHub<CourseHub>("/hubs/course");
 
 app.Run();

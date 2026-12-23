@@ -12,4 +12,5 @@ public class Course
     public String Category { get; set; }
     public bool IsActive { get; set; }
     public DateTime CreatedDate { get; set; }
+    public string MentorUserId { get; set; } = string.Empty;
 }

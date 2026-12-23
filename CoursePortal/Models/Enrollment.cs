@@ -11,4 +11,7 @@ public class Enrollment
     public String Status { get; set; }
     public DateTime? CompletionDate { get; set; }
     public String Grade { get; set; }
+    public double? SectionalMarks { get; set; }
+    public double? MidtermMarks { get; set; }
+    public double? FinalMarks { get; set; }
 }

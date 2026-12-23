@@ -1,0 +1,71 @@
+@model CoursePortal.Models.ViewModels.AdminUsersViewModel
+@{
+    ViewData["Title"] = "Users";
+}
+
+<section class="admin-hero py-4">
+    <div class="container">
+        <h1 class="fw-bold mb-1 text-white">Users and admin access</h1>
+        <p class="mb-0 text-white-50">Only an admin can grant admin access. Registration cannot create admins.</p>
+    </div>
+</section>
+
+<div class="container py-5">
+    <partial name="_AdminNav"/>
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success rounded-3">@TempData["Success"]</div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger rounded-3">@TempData["Error"]</div>
+    }
+
+    <div class="card border shadow-sm rounded-4 overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0 align-middle">
+                <thead class="table-light">
+                <tr>
+                    <th>Email</th>
+                    <th>Roles</th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                @foreach (var user in Model.Users)
+                {
+                    var isAdmin = user.Roles.Contains(RoleHomeRedirect.Admin);
+                    <tr>
+                        <td class="fw-semibold">
+                            @user.Email
+                            @if (user.IsDefaultAdmin)
+                            {
+                                <span class="badge bg-warning text-dark ms-1">Default admin</span>
+                            }
+                        </td>
+                        <td>@(user.Roles.Any() ? string.Join(", ", user.Roles) : "None")</td>
+                        <td class="text-end">
+                            @if (!isAdmin)
+                            {
+                                <form asp-action="GrantAdmin" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="userId" value="@user.UserId"/>
+                                    <button type="submit" class="btn btn-sm btn-dark">Make admin</button>
+                                </form>
+                            }
+                            else if (!user.IsDefaultAdmin)
+                            {
+                                <form asp-action="RevokeAdmin" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="userId" value="@user.UserId"/>
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Remove admin</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

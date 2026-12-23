@@ -3,7 +3,7 @@
     ViewData["Title"] = "Create Course";
 }
 
-<section class="bg-light py-4">
+<section class="page-hero py-4">
     <div class="container">
         <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill px-3 py-2 mb-2">
             Course Management
@@ -16,8 +16,8 @@
 <div class="container py-5">
     <div class="row justify-content-center">
         <div class="col-lg-9">
-            <div class="card border shadow-sm rounded-4">
-                <div class="card-body p-4 p-md-5">
+            <div class="course-card">
+                <div class="p-4 p-md-5">
                     <form asp-action="CreateCourse" method="post">
                         <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
 
@@ -73,7 +73,6 @@
                         <div class="d-flex gap-2 justify-content-end">
                             <a asp-action="Home" class="btn btn-outline-secondary px-4">Cancel</a>
                             <button type="submit" class="btn btn-primary px-4">
-                                <i class="bi bi-plus-circle me-1"></i>
                                 Create Course
                             </button>
                         </div>

@@ -1,0 +1,70 @@
+@model CoursePortal.Models.ViewModels.AdminMentorDetailsViewModel
+@{
+    ViewData["Title"] = Model.Email;
+}
+
+<section class="admin-hero py-4">
+    <div class="container">
+        <a asp-action="Mentors" class="text-white-50 text-decoration-none small">&larr; Mentors</a>
+        <h1 class="fw-bold mb-1 mt-2 text-white">@Model.Email</h1>
+        <p class="mb-0 text-white-50">Classes, students, chats, and announcements for this mentor.</p>
+    </div>
+</section>
+
+<div class="container py-5">
+    <partial name="_AdminNav"/>
+
+    <h3 class="fw-bold mb-3">Classes</h3>
+    <div class="card border shadow-sm rounded-4 overflow-hidden mb-5">
+        <table class="table mb-0 align-middle">
+            <thead class="table-light">
+            <tr>
+                <th>Course</th>
+                <th>Code</th>
+                <th>Status</th>
+                <th></th>
+            </tr>
+            </thead>
+            <tbody>
+            @foreach (var course in Model.Courses)
+            {
+                <tr>
+                    <td class="fw-semibold">@course.CourseName</td>
+                    <td>@course.CourseCode</td>
+                    <td>@(course.IsActive ? "Active" : "Inactive")</td>
+                    <td class="text-end">
+                        <a asp-action="Course" asp-route-id="@course.CourseId">Manage</a>
+                        ·
+                        <a asp-controller="Course" asp-action="Chat" asp-route-id="@course.CourseId">Chat</a>
+                        ·
+                        <a asp-controller="Course" asp-action="Announcements" asp-route-id="@course.CourseId">Announcements</a>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+
+    <h3 class="fw-bold mb-3">Students and requests</h3>
+    <div class="card border shadow-sm rounded-4 overflow-hidden">
+        <table class="table mb-0">
+            <thead class="table-light">
+            <tr>
+                <th>Student</th>
+                <th>Course</th>
+                <th>Status</th>
+            </tr>
+            </thead>
+            <tbody>
+            @foreach (var item in Model.Enrollments)
+            {
+                <tr>
+                    <td>@item.StudentName</td>
+                    <td>@item.CourseName</td>
+                    <td>@item.Status</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>

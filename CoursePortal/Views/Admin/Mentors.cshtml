@@ -1,0 +1,44 @@
+@model IEnumerable<CoursePortal.Models.ViewModels.AdminMentorRow>
+@{
+    ViewData["Title"] = "Mentors";
+}
+
+<section class="admin-hero py-4">
+    <div class="container">
+        <h1 class="fw-bold mb-1 text-white">Mentors</h1>
+        <p class="mb-0 text-white-50">See every mentor, their classes, students, and pending requests.</p>
+    </div>
+</section>
+
+<div class="container py-5">
+    <partial name="_AdminNav"/>
+    <div class="card border shadow-sm rounded-4 overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0 align-middle">
+                <thead class="table-light">
+                <tr>
+                    <th>Mentor</th>
+                    <th>Courses</th>
+                    <th>Enrolled students</th>
+                    <th>Pending</th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                @foreach (var mentor in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold">@mentor.Email</td>
+                        <td>@mentor.CourseCount</td>
+                        <td>@mentor.StudentCount</td>
+                        <td>@mentor.PendingCount</td>
+                        <td class="text-end">
+                            <a class="btn btn-sm btn-outline-dark" asp-action="Mentor" asp-route-id="@mentor.UserId">Inspect</a>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

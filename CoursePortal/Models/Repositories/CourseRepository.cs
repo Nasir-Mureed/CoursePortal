@@ -28,6 +28,14 @@ public class CourseRepository : ICourseRepository
             "SELECT * FROM Courses WHERE IsActive = 1 ORDER BY CourseId DESC;");
     }
 
+    public async Task<IEnumerable<Course>> GetCoursesByMentorUserId(string mentorUserId)
+    {
+        await using var db = CreateConnection();
+        return await db.QueryAsync<Course>(
+            "SELECT * FROM Courses WHERE MentorUserId = @mentorUserId ORDER BY CourseId DESC;",
+            new { mentorUserId });
+    }
+
     public async Task<Course?> GetCourseById(int id)
     {
         await using var db = CreateConnection();
@@ -40,9 +48,9 @@ public class CourseRepository : ICourseRepository
         await using var db = CreateConnection();
         const string sql = """
             INSERT INTO Courses
-            (CourseName, CourseCode, Description, Credits, Duration, Category, IsActive, CreatedDate)
+            (CourseName, CourseCode, Description, Credits, Duration, Category, IsActive, CreatedDate, MentorUserId)
             VALUES
-            (@CourseName, @CourseCode, @Description, @Credits, @Duration, @Category, @IsActive, @CreatedDate);
+            (@CourseName, @CourseCode, @Description, @Credits, @Duration, @Category, @IsActive, @CreatedDate, @MentorUserId);
             """;
         await db.ExecuteAsync(sql, course);
     }
@@ -58,7 +66,8 @@ public class CourseRepository : ICourseRepository
                 Credits = @Credits,
                 Duration = @Duration,
                 Category = @Category,
-                IsActive = @IsActive
+                IsActive = @IsActive,
+                MentorUserId = @MentorUserId
             WHERE CourseId = @CourseId;
             """;
         await db.ExecuteAsync(sql, course);

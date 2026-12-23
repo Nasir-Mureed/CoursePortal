@@ -35,7 +35,7 @@ public class InstructorRepository : IInstructorRepository
             INSERT INTO Instructors
             (FirstName, LastName, Email, PhoneNumber, Specialization, Bio, IsActive)
             VALUES
-            (@FirstName, @LastName, @Email, @PhoneNumber, @Specialization, @Bio, @IsActive);
+            (@FirstName, @LastName, @Email, @PhoneNQueryAsync<umber, @Specialization, @Bio, @IsActive);
             """;
         await db.ExecuteAsync(sql, instructor);
     }

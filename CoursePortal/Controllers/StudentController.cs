@@ -28,7 +28,7 @@ public class StudentController : Controller
         _userManager = userManager;
     }
 
-    // Student dashboard: available courses + my enrollments
+    // Student dashboard: available courses + my requests/enrollments
     public async Task<IActionResult> Home()
     {
         var user = await _userManager.GetUserAsync(User);
@@ -39,9 +39,12 @@ public class StudentController : Controller
             ? Enumerable.Empty<EnrollmentDetails>()
             : await _enrollments.GetByStudentId(student.StudentId);
 
-        var enrolledIds = enrollments.Select(e => e.CourseId).ToHashSet();
+        var blockedIds = enrollments
+            .Where(e => e.Status is EnrollmentStatuses.Pending or EnrollmentStatuses.Enrolled)
+            .Select(e => e.CourseId)
+            .ToHashSet();
         var available = (await _courses.GetActiveCourses())
-            .Where(c => !enrolledIds.Contains(c.CourseId));
+            .Where(c => !blockedIds.Contains(c.CourseId));
 
         return View(new StudentHomeViewModel
         {
@@ -51,10 +54,10 @@ public class StudentController : Controller
         });
     }
 
-    // Enroll current student in a course
+    // Request to join a course; owning mentor approves later
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Enroll(int courseId)
+    public async Task<IActionResult> RequestCourse(int courseId)
     {
         var user = await _userManager.GetUserAsync(User);
         if (user == null) return Challenge();
@@ -66,9 +69,27 @@ public class StudentController : Controller
             return RedirectToAction(nameof(Home));
         }
 
-        if (await _enrollments.IsEnrolled(student.StudentId, courseId))
+        var course = await _courses.GetCourseById(courseId);
+        if (course == null || !course.IsActive)
         {
-            TempData["Error"] = "Already enrolled in this course.";
+            TempData["Error"] = "Course is not available.";
+            return RedirectToAction(nameof(Home));
+        }
+
+        var existing = await _enrollments.GetByStudentAndCourse(student.StudentId, courseId);
+        if (existing != null)
+        {
+            if (existing.Status is EnrollmentStatuses.Pending or EnrollmentStatuses.Enrolled)
+            {
+                TempData["Error"] = "You already have a request or enrollment for this course.";
+                return RedirectToAction(nameof(Home));
+            }
+
+            existing.Status = EnrollmentStatuses.Pending;
+            existing.EnrollmentDate = DateTime.UtcNow;
+            existing.Grade = string.Empty;
+            await _enrollments.UpdateEnrollment(existing);
+            TempData["Success"] = "Course request sent again.";
             return RedirectToAction(nameof(Home));
         }
 
@@ -77,11 +98,11 @@ public class StudentController : Controller
             StudentId = student.StudentId,
             CourseId = courseId,
             EnrollmentDate = DateTime.UtcNow,
-            Status = "Enrolled",
+            Status = EnrollmentStatuses.Pending,
             Grade = string.Empty
         });
 
-        TempData["Success"] = "Enrolled successfully.";
+        TempData["Success"] = "Course request sent. Wait for the mentor to approve it.";
         return RedirectToAction(nameof(Home));
     }
 }

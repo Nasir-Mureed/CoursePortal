@@ -7,10 +7,14 @@ public static class RoleHomeRedirect
 {
     public const string Student = "Student";
     public const string Mentor = "Mentor";
+    public const string Admin = "Admin";
 
     // Send each role to its own home after login/register
     public static string GetHomeUrl(IUrlHelper url, IList<string> roles)
     {
+        if (roles.Contains(Admin))
+            return url.Action("Home", "Admin")!;
+
         if (roles.Contains(Mentor))
             return url.Action("Home", "Mentor")!;
 

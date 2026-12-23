@@ -1,3 +1,4 @@
+using CoursePortal.Helpers;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Data.Sqlite;
 
@@ -31,7 +32,8 @@ public static class DbInitializer
                 Duration TEXT,
                 Category TEXT,
                 IsActive INTEGER NOT NULL DEFAULT 1,
-                CreatedDate TEXT NOT NULL
+                CreatedDate TEXT NOT NULL,
+                MentorUserId TEXT NOT NULL DEFAULT ''
             );
 
             CREATE TABLE IF NOT EXISTS Students (
@@ -66,7 +68,29 @@ public static class DbInitializer
                 EnrollmentDate TEXT NOT NULL,
                 Status TEXT NOT NULL,
                 CompletionDate TEXT,
-                Grade TEXT
+                Grade TEXT,
+                SectionalMarks REAL,
+                MidtermMarks REAL,
+                FinalMarks REAL
+            );
+
+            CREATE TABLE IF NOT EXISTS CourseMessages (
+                MessageId INTEGER PRIMARY KEY AUTOINCREMENT,
+                CourseId INTEGER NOT NULL,
+                SenderUserId TEXT NOT NULL,
+                SenderName TEXT NOT NULL,
+                SenderRole TEXT NOT NULL,
+                Body TEXT NOT NULL,
+                SentAt TEXT NOT NULL
+            );
+
+            CREATE TABLE IF NOT EXISTS CourseAnnouncements (
+                AnnouncementId INTEGER PRIMARY KEY AUTOINCREMENT,
+                CourseId INTEGER NOT NULL,
+                MentorUserId TEXT NOT NULL,
+                Title TEXT NOT NULL,
+                Body TEXT NOT NULL,
+                PostedAt TEXT NOT NULL
             );
             """;
 
@@ -74,6 +98,21 @@ public static class DbInitializer
         {
             cmd.CommandText = sql;
             await cmd.ExecuteNonQueryAsync();
+        }
+
+        await EnsureColumnAsync(connection, "Courses", "MentorUserId", "TEXT NOT NULL DEFAULT ''");
+        await EnsureColumnAsync(connection, "Enrollments", "SectionalMarks", "REAL");
+        await EnsureColumnAsync(connection, "Enrollments", "MidtermMarks", "REAL");
+        await EnsureColumnAsync(connection, "Enrollments", "FinalMarks", "REAL");
+        await DeduplicateEnrollmentsAsync(connection);
+
+        await using (var indexCmd = connection.CreateCommand())
+        {
+            indexCmd.CommandText = """
+                CREATE UNIQUE INDEX IF NOT EXISTS IX_Enrollments_Student_Course
+                ON Enrollments(StudentId, CourseId);
+                """;
+            await indexCmd.ExecuteNonQueryAsync();
         }
 
         // Seed a few courses if the table is empty
@@ -90,11 +129,11 @@ public static class DbInitializer
                     ('Software Engineering', 'SE courses', 1);
 
                     INSERT INTO Courses
-                    (CourseName, CourseCode, Description, Credits, Duration, Category, IsActive, CreatedDate)
+                    (CourseName, CourseCode, Description, Credits, Duration, Category, IsActive, CreatedDate, MentorUserId)
                     VALUES
-                    ('Web Development', 'CS101', 'Build modern web apps', 3, '12 weeks', 'Computer Science', 1, datetime('now')),
-                    ('Database Systems', 'CS201', 'SQL and data modeling', 3, '10 weeks', 'Computer Science', 1, datetime('now')),
-                    ('Software Engineering', 'SE301', 'Design and delivery', 4, '14 weeks', 'Software Engineering', 1, datetime('now'));
+                    ('Web Development', 'CS101', 'Build modern web apps', 3, '12 weeks', 'Computer Science', 1, datetime('now'), ''),
+                    ('Database Systems', 'CS201', 'SQL and data modeling', 3, '10 weeks', 'Computer Science', 1, datetime('now'), ''),
+                    ('Software Engineering', 'SE301', 'Design and delivery', 4, '14 weeks', 'Software Engineering', 1, datetime('now'), '');
 
                     INSERT INTO Instructors
                     (FirstName, LastName, Email, PhoneNumber, Specialization, Bio, IsActive)
@@ -105,12 +144,95 @@ public static class DbInitializer
             }
         }
 
-        // Ensure Student and Mentor roles exist
+        // Ensure Student, Mentor, and Admin roles exist
         var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();
-        foreach (var role in new[] { "Student", "Mentor" })
+        foreach (var role in new[] { RoleHomeRedirect.Student, RoleHomeRedirect.Mentor, RoleHomeRedirect.Admin })
         {
             if (!await roleManager.RoleExistsAsync(role))
                 await roleManager.CreateAsync(new IdentityRole(role));
         }
+
+        await SeedDefaultAdminAsync(services);
+        await BackfillCourseOwnersAsync(connection);
+    }
+
+    private static async Task EnsureColumnAsync(
+        SqliteConnection connection, string table, string column, string definition)
+    {
+        await using var infoCmd = connection.CreateCommand();
+        infoCmd.CommandText = $"PRAGMA table_info({table});";
+        await using var reader = await infoCmd.ExecuteReaderAsync();
+        while (await reader.ReadAsync())
+        {
+            if (string.Equals(reader.GetString(1), column, StringComparison.OrdinalIgnoreCase))
+                return;
+        }
+
+        await using var alterCmd = connection.CreateCommand();
+        alterCmd.CommandText = $"ALTER TABLE {table} ADD COLUMN {column} {definition};";
+        await alterCmd.ExecuteNonQueryAsync();
+    }
+
+    private static async Task DeduplicateEnrollmentsAsync(SqliteConnection connection)
+    {
+        await using var cmd = connection.CreateCommand();
+        cmd.CommandText = """
+            DELETE FROM Enrollments
+            WHERE EnrollmentId NOT IN (
+                SELECT MIN(EnrollmentId) FROM Enrollments GROUP BY StudentId, CourseId
+            );
+            """;
+        await cmd.ExecuteNonQueryAsync();
+    }
+
+    private static async Task SeedDefaultAdminAsync(IServiceProvider services)
+    {
+        var userManager = services.GetRequiredService<UserManager<IdentityUser>>();
+        var admin = await userManager.FindByEmailAsync(AdminSeed.DefaultEmail);
+        if (admin == null)
+        {
+            admin = new IdentityUser
+            {
+                UserName = AdminSeed.DefaultEmail,
+                Email = AdminSeed.DefaultEmail,
+                EmailConfirmed = true
+            };
+
+            var created = await userManager.CreateAsync(admin, AdminSeed.DefaultPassword);
+            if (!created.Succeeded)
+            {
+                var errors = string.Join("; ", created.Errors.Select(e => e.Description));
+                throw new InvalidOperationException($"Could not create the default admin: {errors}");
+            }
+        }
+
+        if (!await userManager.IsInRoleAsync(admin, RoleHomeRedirect.Admin))
+            await userManager.AddToRoleAsync(admin, RoleHomeRedirect.Admin);
+    }
+
+    private static async Task BackfillCourseOwnersAsync(SqliteConnection connection)
+    {
+        await using var mentorCmd = connection.CreateCommand();
+        mentorCmd.CommandText = """
+            SELECT u.Id
+            FROM AspNetUsers u
+            INNER JOIN AspNetUserRoles ur ON ur.UserId = u.Id
+            INNER JOIN AspNetRoles r ON r.Id = ur.RoleId
+            WHERE r.Name = 'Mentor'
+            ORDER BY u.Id
+            LIMIT 1;
+            """;
+        var mentorId = await mentorCmd.ExecuteScalarAsync() as string;
+        if (string.IsNullOrEmpty(mentorId))
+            return;
+
+        await using var updateCmd = connection.CreateCommand();
+        updateCmd.CommandText = """
+            UPDATE Courses
+            SET MentorUserId = @mentorId
+            WHERE MentorUserId IS NULL OR MentorUserId = '';
+            """;
+        updateCmd.Parameters.AddWithValue("@mentorId", mentorId);
+        await updateCmd.ExecuteNonQueryAsync();
     }
 }

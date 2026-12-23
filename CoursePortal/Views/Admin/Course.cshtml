@@ -1,0 +1,160 @@
+@model CoursePortal.Models.ViewModels.AdminCourseDetailsViewModel
+@{
+    ViewData["Title"] = Model.Course.CourseName;
+}
+
+<section class="admin-hero py-4">
+    <div class="container">
+        <a asp-action="Courses" class="text-white-50 text-decoration-none small">&larr; Courses</a>
+        <h1 class="fw-bold mb-1 mt-2 text-white">@Model.Course.CourseName</h1>
+        <p class="mb-0 text-white-50">@Model.Course.CourseCode · Mentor: @Model.MentorEmail</p>
+        <div class="d-flex flex-wrap gap-2 mt-3">
+            <a class="btn btn-warning btn-sm" asp-controller="Course" asp-action="Chat" asp-route-id="@Model.Course.CourseId">Open chat</a>
+            <a class="btn btn-outline-light btn-sm" asp-controller="Course" asp-action="Announcements" asp-route-id="@Model.Course.CourseId">Announcements</a>
+            <a class="btn btn-outline-light btn-sm" asp-controller="Course" asp-action="Marks" asp-route-id="@Model.Course.CourseId">Mark sheet</a>
+            <form asp-action="ToggleCourse" method="post" class="d-inline">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@Model.Course.CourseId"/>
+                <button type="submit" class="btn btn-outline-light btn-sm">
+                    @(Model.Course.IsActive ? "Deactivate" : "Activate")
+                </button>
+            </form>
+        </div>
+    </div>
+</section>
+
+<div class="container py-5">
+    <partial name="_AdminNav"/>
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success rounded-3">@TempData["Success"]</div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger rounded-3">@TempData["Error"]</div>
+    }
+
+    <h3 class="fw-bold mb-3">Pending requests</h3>
+    <div class="card border shadow-sm rounded-4 overflow-hidden mb-5">
+        <table class="table mb-0 align-middle">
+            <tbody>
+            @if (!Model.PendingRequests.Any())
+            {
+                <tr><td class="text-secondary p-4">No pending requests.</td></tr>
+            }
+            @foreach (var item in Model.PendingRequests)
+            {
+                <tr>
+                    <td class="fw-semibold">@item.StudentName</td>
+                    <td class="text-end">
+                        <form asp-action="Approve" method="post" class="d-inline">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="enrollmentId" value="@item.EnrollmentId"/>
+                            <button class="btn btn-sm btn-success" type="submit">Approve</button>
+                        </form>
+                        <form asp-action="Reject" method="post" class="d-inline">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="enrollmentId" value="@item.EnrollmentId"/>
+                            <button class="btn btn-sm btn-outline-danger" type="submit">Reject</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+
+    <h3 class="fw-bold mb-3">Add student</h3>
+    <div class="card border shadow-sm rounded-4 mb-5">
+        <div class="card-body p-4">
+            <form asp-action="AddStudent" method="post" class="row g-3 align-items-end">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="courseId" value="@Model.Course.CourseId"/>
+                <div class="col-md-8">
+                    <select class="form-select" name="studentId" required>
+                        <option value="">Select a student</option>
+                        @foreach (var student in Model.StudentsToAdd)
+                        {
+                            <option value="@student.StudentId">@student.FirstName @student.LastName (@student.Email)</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <button class="btn btn-dark w-100" type="submit">Add to course</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <h3 class="fw-bold mb-3">Enrollments and marks</h3>
+    <div class="card border shadow-sm rounded-4 overflow-hidden mb-5">
+        <table class="table mb-0 align-middle">
+            <thead class="table-light">
+            <tr>
+                <th>Student</th>
+                <th>Status</th>
+                <th>Date</th>
+                <th>Sectional</th>
+                <th>Midterm</th>
+                <th>Final</th>
+                <th>Total</th>
+            </tr>
+            </thead>
+            <tbody>
+            @foreach (var item in Model.Enrollments)
+            {
+                <tr>
+                    <td>@item.StudentName</td>
+                    <td>@item.Status</td>
+                    <td>@item.EnrollmentDate.ToString("MMM dd, yyyy")</td>
+                    <td>@CourseMarks.FormatOutOf(item.SectionalMarks, CourseMarks.SectionalMax)</td>
+                    <td>@CourseMarks.FormatOutOf(item.MidtermMarks, CourseMarks.MidtermMax)</td>
+                    <td>@CourseMarks.FormatOutOf(item.FinalMarks, CourseMarks.FinalMax)</td>
+                    <td>@(item.TotalMarks == null ? "—" : CourseMarks.FormatOutOf(item.TotalMarks, CourseMarks.TotalMax))</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+    <p class="mb-5"><a asp-controller="Course" asp-action="Marks" asp-route-id="@Model.Course.CourseId">Enter or update marks</a></p>
+
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <h3 class="fw-bold mb-3">Chat transcript</h3>
+            <div class="card border shadow-sm rounded-4">
+                <div class="card-body">
+                    @if (!Model.Messages.Any())
+                    {
+                        <p class="text-secondary mb-0">No messages.</p>
+                    }
+                    @foreach (var message in Model.Messages)
+                    {
+                        <div class="mb-3">
+                            <strong>@message.SenderName</strong>
+                            <span class="text-secondary small">@message.SenderRole</span>
+                            <p class="mb-0">@message.Body</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <h3 class="fw-bold mb-3">Announcements</h3>
+            <div class="card border shadow-sm rounded-4">
+                <div class="card-body">
+                    @if (!Model.Announcements.Any())
+                    {
+                        <p class="text-secondary mb-0">No announcements.</p>
+                    }
+                    @foreach (var item in Model.Announcements)
+                    {
+                        <div class="mb-3">
+                            <strong>@item.Title</strong>
+                            <p class="mb-0 text-secondary">@item.Body</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

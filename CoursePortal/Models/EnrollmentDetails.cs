@@ -13,4 +13,12 @@ public class EnrollmentDetails
     public DateTime EnrollmentDate { get; set; }
     public string Status { get; set; } = string.Empty;
     public string Grade { get; set; } = string.Empty;
+    public double? SectionalMarks { get; set; }
+    public double? MidtermMarks { get; set; }
+    public double? FinalMarks { get; set; }
+
+    public double? TotalMarks =>
+        SectionalMarks == null || MidtermMarks == null || FinalMarks == null
+            ? null
+            : SectionalMarks + MidtermMarks + FinalMarks;
 }

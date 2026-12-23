@@ -1,0 +1,30 @@
+@model IEnumerable<CoursePortal.Models.Course>
+@{
+    ViewData["Title"] = "Mark sheets";
+}
+
+<section class="admin-hero py-4">
+    <div class="container">
+        <h1 class="fw-bold mb-1 text-white">Mark sheets</h1>
+        <p class="mb-0 text-white-50">Enter or review course marks: sectional 25, midterm 35, final 40.</p>
+    </div>
+</section>
+
+<div class="container py-5">
+    <partial name="_AdminNav"/>
+    <div class="row g-3">
+        @foreach (var course in Model)
+        {
+            <div class="col-md-6 col-lg-4">
+                <div class="card border shadow-sm rounded-4 h-100">
+                    <div class="card-body p-4">
+                        <h2 class="h5 fw-bold">@course.CourseName</h2>
+                        <p class="text-secondary">@course.CourseCode</p>
+                        <a class="btn btn-dark btn-sm" asp-controller="Course" asp-action="Marks" asp-route-id="@course.CourseId">Open mark sheet</a>
+                        <a class="btn btn-outline-dark btn-sm" asp-action="Course" asp-route-id="@course.CourseId">Course</a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>

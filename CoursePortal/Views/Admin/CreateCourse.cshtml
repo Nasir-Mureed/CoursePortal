@@ -1,0 +1,66 @@
+@model CoursePortal.Models.ViewModels.AdminCreateCourseViewModel
+@{
+    ViewData["Title"] = "Create Course";
+}
+
+<section class="admin-hero py-4">
+    <div class="container">
+        <h1 class="fw-bold mb-1 text-white">Create course</h1>
+        <p class="mb-0 text-white-50">Assign the class to a mentor.</p>
+    </div>
+</section>
+
+<div class="container py-5">
+    <partial name="_AdminNav"/>
+    <div class="card border shadow-sm rounded-4">
+        <div class="card-body p-4">
+            <form asp-action="CreateCourse" method="post">
+                <div asp-validation-summary="All" class="text-danger mb-3"></div>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Course name</label>
+                        <input class="form-control" name="CourseName" value="@Model.Course.CourseName" required/>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Course code</label>
+                        <input class="form-control" name="CourseCode" value="@Model.Course.CourseCode" required/>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label fw-semibold">Description</label>
+                        <textarea class="form-control" name="Description" rows="3">@Model.Course.Description</textarea>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">Credits</label>
+                        <input class="form-control" type="number" name="Credits" value="@Model.Course.Credits"/>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">Duration</label>
+                        <input class="form-control" name="Duration" value="@Model.Course.Duration"/>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">Category</label>
+                        <input class="form-control" name="Category" value="@Model.Course.Category"/>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Mentor</label>
+                        <select class="form-select" name="MentorUserId" required>
+                            <option value="">Select mentor</option>
+                            @foreach (var mentor in Model.Mentors)
+                            {
+                                <option value="@mentor.Id">@mentor.Email</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-6 d-flex align-items-end">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="IsActive" value="true" @(Model.Course.IsActive ? "checked" : null)/>
+                            <input type="hidden" name="IsActive" value="false"/>
+                            <label class="form-check-label">Active course</label>
+                        </div>
+                    </div>
+                </div>
+                <button class="btn btn-dark mt-4" type="submit">Create course</button>
+            </form>
+        </div>
+    </div>
+</div>
