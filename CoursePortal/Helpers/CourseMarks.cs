@@ -27,6 +27,14 @@ public static class CourseMarks
         return value == null ? "—" : $"{Format(value)} / {max:0}";
     }
 
+    public static int Percent(double? value, double max)
+    {
+        if (value == null || max <= 0)
+            return 0;
+
+        return (int)Math.Round(Math.Clamp(value.Value / max * 100, 0, 100));
+    }
+
     public static bool TryParseOptional(string? raw, double max, out double? value, out string error)
     {
         value = null;

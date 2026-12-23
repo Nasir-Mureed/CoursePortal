@@ -87,17 +87,17 @@
     </div>
 
     <h3 class="fw-bold mb-3">Enrollments and marks</h3>
-    <div class="card border shadow-sm rounded-4 overflow-hidden mb-5">
-        <table class="table mb-0 align-middle">
-            <thead class="table-light">
+    <div class="mark-sheet-shell mb-5">
+        <table class="table mark-entry-table mb-0 align-middle">
+            <thead>
             <tr>
                 <th>Student</th>
                 <th>Status</th>
                 <th>Date</th>
-                <th>Sectional</th>
-                <th>Midterm</th>
-                <th>Final</th>
-                <th>Total</th>
+                <th class="col-sectional">Sectional</th>
+                <th class="col-midterm">Midterm</th>
+                <th class="col-final">Final</th>
+                <th class="col-total">Total</th>
             </tr>
             </thead>
             <tbody>
@@ -110,7 +110,16 @@
                     <td>@CourseMarks.FormatOutOf(item.SectionalMarks, CourseMarks.SectionalMax)</td>
                     <td>@CourseMarks.FormatOutOf(item.MidtermMarks, CourseMarks.MidtermMax)</td>
                     <td>@CourseMarks.FormatOutOf(item.FinalMarks, CourseMarks.FinalMax)</td>
-                    <td>@(item.TotalMarks == null ? "—" : CourseMarks.FormatOutOf(item.TotalMarks, CourseMarks.TotalMax))</td>
+                    <td>
+                        @if (item.TotalMarks == null)
+                        {
+                            <span class="mark-pending">—</span>
+                        }
+                        else
+                        {
+                            <span class="mark-total-badge">@CourseMarks.FormatOutOf(item.TotalMarks, CourseMarks.TotalMax)</span>
+                        }
+                    </td>
                 </tr>
             }
             </tbody>

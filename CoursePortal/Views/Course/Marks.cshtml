@@ -17,10 +17,10 @@
                 <h1 class="fw-bold mb-2">@Model.Course.CourseName</h1>
                 <div class="mark-scheme">
                     <span class="mark-chip">@Model.Course.CourseCode</span>
-                    <span class="mark-chip">Sectional 25</span>
-                    <span class="mark-chip">Midterm 35</span>
-                    <span class="mark-chip">Final 40</span>
-                    <span class="mark-chip">Total 100</span>
+                    <span class="mark-chip sectional">Sectional 25</span>
+                    <span class="mark-chip midterm">Midterm 35</span>
+                    <span class="mark-chip final">Final 40</span>
+                    <span class="mark-chip total">Total 100</span>
                 </div>
             </div>
             <partial name="_CourseWorkspaceNav"/>
@@ -40,16 +40,22 @@
 
     @if (Model.CanEdit)
     {
-        <div class="table-shell">
+        <div class="mark-sheet-shell">
+            <div class="mark-sheet-head">
+                <div>
+                    <strong>Class mark sheet</strong>
+                    <p class="text-secondary small mb-0">Enter sectional, midterm, and final marks for each enrolled student.</p>
+                </div>
+            </div>
             <div class="table-responsive">
-                <table class="table table-hover mb-0 align-middle">
-                    <thead class="table-light">
+                <table class="table mark-entry-table mb-0 align-middle">
+                    <thead>
                     <tr>
                         <th>Student</th>
-                        <th>Sectional / 25</th>
-                        <th>Midterm / 35</th>
-                        <th>Final / 40</th>
-                        <th>Total / 100</th>
+                        <th class="col-sectional">Sectional / 25</th>
+                        <th class="col-midterm">Midterm / 35</th>
+                        <th class="col-final">Final / 40</th>
+                        <th class="col-total">Total / 100</th>
                         <th></th>
                     </tr>
                     </thead>
@@ -66,8 +72,11 @@
                         {
                             var formId = $"marks-{item.EnrollmentId}";
                             <tr>
-                                <td class="fw-semibold">
-                                    @item.StudentName
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="mark-avatar">@UiText.Initials(item.StudentName)</span>
+                                        <span class="fw-semibold">@item.StudentName</span>
+                                    </div>
                                     <form id="@formId" asp-action="SaveMarks" method="post">
                                         @Html.AntiForgeryToken()
                                         <input type="hidden" name="courseId" value="@Model.Course.CourseId"/>
@@ -75,17 +84,17 @@
                                     </form>
                                 </td>
                                 <td>
-                                    <input class="form-control form-control-sm" form="@formId" type="number" name="sectionalMarks"
+                                    <input class="form-control form-control-sm mark-input" form="@formId" type="number" name="sectionalMarks"
                                            min="0" max="25" step="0.5"
                                            value="@item.SectionalMarks?.ToString(CultureInfo.InvariantCulture)" placeholder="0–25"/>
                                 </td>
                                 <td>
-                                    <input class="form-control form-control-sm" form="@formId" type="number" name="midtermMarks"
+                                    <input class="form-control form-control-sm mark-input" form="@formId" type="number" name="midtermMarks"
                                            min="0" max="35" step="0.5"
                                            value="@item.MidtermMarks?.ToString(CultureInfo.InvariantCulture)" placeholder="0–35"/>
                                 </td>
                                 <td>
-                                    <input class="form-control form-control-sm" form="@formId" type="number" name="finalMarks"
+                                    <input class="form-control form-control-sm mark-input" form="@formId" type="number" name="finalMarks"
                                            min="0" max="40" step="0.5"
                                            value="@item.FinalMarks?.ToString(CultureInfo.InvariantCulture)" placeholder="0–40"/>
                                 </td>
@@ -96,7 +105,10 @@
                                     }
                                     else
                                     {
-                                        <span class="mark-total-badge">@CourseMarks.Format(item.TotalMarks) / 100</span>
+                                        <div class="mark-total-cell">
+                                            <span class="mark-total-badge">@CourseMarks.Format(item.TotalMarks) / 100</span>
+                                            <div class="mark-bar"><span style="width:@CourseMarks.Percent(item.TotalMarks, CourseMarks.TotalMax)%"></span></div>
+                                        </div>
                                     }
                                 </td>
                                 <td class="text-end">
@@ -119,66 +131,84 @@
                 <div class="mark-tile sectional">
                     <small>Sectional · 25%</small>
                     <h2>@CourseMarks.FormatOutOf(marks.SectionalMarks, CourseMarks.SectionalMax)</h2>
+                    <div class="mark-bar"><span style="width:@CourseMarks.Percent(marks.SectionalMarks, CourseMarks.SectionalMax)%"></span></div>
                 </div>
             </div>
             <div class="col-md-3">
                 <div class="mark-tile midterm">
                     <small>Midterm · 35%</small>
                     <h2>@CourseMarks.FormatOutOf(marks.MidtermMarks, CourseMarks.MidtermMax)</h2>
+                    <div class="mark-bar"><span style="width:@CourseMarks.Percent(marks.MidtermMarks, CourseMarks.MidtermMax)%"></span></div>
                 </div>
             </div>
             <div class="col-md-3">
                 <div class="mark-tile final">
                     <small>Final term · 40%</small>
                     <h2>@CourseMarks.FormatOutOf(marks.FinalMarks, CourseMarks.FinalMax)</h2>
+                    <div class="mark-bar"><span style="width:@CourseMarks.Percent(marks.FinalMarks, CourseMarks.FinalMax)%"></span></div>
                 </div>
             </div>
             <div class="col-md-3">
                 <div class="mark-tile total">
                     <small>Total · 100%</small>
                     <h2>@(marks.TotalMarks == null ? "Pending" : CourseMarks.FormatOutOf(marks.TotalMarks, CourseMarks.TotalMax))</h2>
+                    <div class="mark-bar"><span style="width:@CourseMarks.Percent(marks.TotalMarks, CourseMarks.TotalMax)%"></span></div>
                 </div>
             </div>
         </div>
 
-        <div class="course-card">
-            <div class="p-4">
-                <h2 class="h5 fw-bold mb-3">Mark sheet</h2>
-                <div class="table-responsive">
-                    <table class="table mark-sheet-table mb-0">
-                        <tbody>
-                        <tr>
-                            <th>Sectional</th>
-                            <td>@CourseMarks.FormatOutOf(marks.SectionalMarks, CourseMarks.SectionalMax)</td>
-                            <td class="weight">25%</td>
-                        </tr>
-                        <tr>
-                            <th>Midterm exam</th>
-                            <td>@CourseMarks.FormatOutOf(marks.MidtermMarks, CourseMarks.MidtermMax)</td>
-                            <td class="weight">35%</td>
-                        </tr>
-                        <tr>
-                            <th>Final term exam</th>
-                            <td>@CourseMarks.FormatOutOf(marks.FinalMarks, CourseMarks.FinalMax)</td>
-                            <td class="weight">40%</td>
-                        </tr>
-                        <tr>
-                            <th>Total</th>
-                            <td>
-                                @if (marks.TotalMarks == null)
-                                {
-                                    <span class="mark-pending">Pending</span>
-                                }
-                                else
-                                {
-                                    <span class="mark-total-badge">@CourseMarks.FormatOutOf(marks.TotalMarks, CourseMarks.TotalMax)</span>
-                                }
-                            </td>
-                            <td class="weight">100%</td>
-                        </tr>
-                        </tbody>
-                    </table>
+        <div class="mark-sheet-shell">
+            <div class="mark-sheet-head">
+                <div>
+                    <strong>Official mark sheet</strong>
+                    <p class="text-secondary small mb-0">@marks.StudentName · @Model.Course.CourseName · @Model.Course.CourseCode</p>
                 </div>
+                @if (marks.TotalMarks != null)
+                {
+                    <span class="mark-total-badge">@CourseMarks.FormatOutOf(marks.TotalMarks, CourseMarks.TotalMax)</span>
+                }
+            </div>
+            <div class="table-responsive">
+                <table class="table mark-sheet-table mb-0">
+                    <thead>
+                    <tr>
+                        <th>Component</th>
+                        <th>Marks</th>
+                        <th>Weight</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr>
+                        <th>Sectional</th>
+                        <td>@CourseMarks.FormatOutOf(marks.SectionalMarks, CourseMarks.SectionalMax)</td>
+                        <td class="weight">25%</td>
+                    </tr>
+                    <tr>
+                        <th>Midterm exam</th>
+                        <td>@CourseMarks.FormatOutOf(marks.MidtermMarks, CourseMarks.MidtermMax)</td>
+                        <td class="weight">35%</td>
+                    </tr>
+                    <tr>
+                        <th>Final term exam</th>
+                        <td>@CourseMarks.FormatOutOf(marks.FinalMarks, CourseMarks.FinalMax)</td>
+                        <td class="weight">40%</td>
+                    </tr>
+                    <tr class="mark-total-row">
+                        <th>Total</th>
+                        <td>
+                            @if (marks.TotalMarks == null)
+                            {
+                                <span class="mark-pending">Pending</span>
+                            }
+                            else
+                            {
+                                <span class="fw-bold">@CourseMarks.FormatOutOf(marks.TotalMarks, CourseMarks.TotalMax)</span>
+                            }
+                        </td>
+                        <td class="weight">100%</td>
+                    </tr>
+                    </tbody>
+                </table>
             </div>
         </div>
     }

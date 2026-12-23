@@ -27,6 +27,18 @@ body {
   background: #fff !important;
 }
 
+.navbar-brand {
+  white-space: nowrap;
+  word-break: normal;
+  text-align: left;
+}
+
+.footer {
+  position: relative;
+  white-space: normal;
+  line-height: 1.5;
+}
+
 .page-hero {
   background: #fff;
   border-bottom: 1px solid #e6ebf2;
@@ -199,6 +211,16 @@ body {
   font-size: 1.05rem;
 }
 
+.footer-link {
+  color: #4b5563;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.footer-link:hover {
+  color: #1d4ed8;
+}
+
 .admin-hero {
   background: linear-gradient(135deg, #111827, #1f2937);
 }
@@ -231,13 +253,19 @@ body {
   border-radius: 999px;
   padding: 0.35rem 0.75rem;
   font-size: 0.82rem;
+  font-weight: 600;
 }
+
+.mark-chip.sectional { background: #e8f0ff; color: #1d4ed8; }
+.mark-chip.midterm { background: #e6f6f3; color: #0f766e; }
+.mark-chip.final { background: #f3eefe; color: #6d28d9; }
+.mark-chip.total { background: #eef2ff; color: #1e3a8a; }
 
 .mark-tile {
   background: #fff;
   border: 1px solid #e6ebf2;
   border-radius: 1rem;
-  padding: 1.1rem 1.2rem;
+  padding: 1.1rem 1.2rem 1.2rem;
   border-top: 4px solid #94a3b8;
 }
 
@@ -247,24 +275,90 @@ body {
 
 .mark-tile h2 {
   font-weight: 700;
-  margin: 0.35rem 0 0;
+  margin: 0.35rem 0 0.75rem;
 }
 
-.mark-tile.sectional {
-  border-top-color: #2563eb;
-}
-
-.mark-tile.midterm {
-  border-top-color: #0f766e;
-}
-
-.mark-tile.final {
-  border-top-color: #7c3aed;
-}
-
+.mark-tile.sectional { border-top-color: #2563eb; }
+.mark-tile.midterm { border-top-color: #0f766e; }
+.mark-tile.final { border-top-color: #7c3aed; }
 .mark-tile.total {
   border-top-color: #1d4ed8;
   background: #f8fbff;
+}
+
+.mark-tile.sectional .mark-bar span { background: #2563eb; }
+.mark-tile.midterm .mark-bar span { background: #0f766e; }
+.mark-tile.final .mark-bar span { background: #7c3aed; }
+.mark-tile.total .mark-bar span { background: #1d4ed8; }
+
+.mark-sheet-shell {
+  background: #fff;
+  border: 1px solid #e6ebf2;
+  border-radius: 1rem;
+  overflow: hidden;
+}
+
+.mark-sheet-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem 1.2rem;
+  background: #f8fafc;
+  border-bottom: 1px solid #e6ebf2;
+}
+
+.mark-entry-table thead th,
+.mark-sheet-table thead th {
+  background: #f8fafc;
+  color: #475569;
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
+.mark-entry-table .col-sectional { color: #1d4ed8; }
+.mark-entry-table .col-midterm { color: #0f766e; }
+.mark-entry-table .col-final { color: #6d28d9; }
+.mark-entry-table .col-total { color: #1e3a8a; }
+
+.mark-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #e8f0ff;
+  color: #1d4ed8;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.72rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.mark-input {
+  max-width: 7.5rem;
+}
+
+.mark-bar {
+  height: 6px;
+  background: #e6ebf2;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.mark-bar span {
+  display: block;
+  height: 100%;
+  background: #1d4ed8;
+  border-radius: 999px;
+}
+
+.mark-total-cell {
+  min-width: 7rem;
+}
+
+.mark-total-cell .mark-bar {
+  margin-top: 0.4rem;
 }
 
 .mark-sheet-table th {
@@ -274,6 +368,10 @@ body {
 .mark-sheet-table .weight {
   width: 18%;
   color: #6b7280;
+}
+
+.mark-total-row {
+  background: #f8fbff;
 }
 
 .mark-total-badge {
