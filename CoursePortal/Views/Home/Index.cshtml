@@ -23,7 +23,7 @@
                     and mentor announcements together in one organized place.
                 </p>
 
-                <div class="d-flex flex-wrap gap-3">
+                <div class="hero-actions d-flex flex-wrap gap-3">
                     <a asp-area="Identity" asp-page="/Account/Register"
                        class="btn btn-primary btn-lg px-4">
                         Get Started →
@@ -95,7 +95,7 @@
         <div class="row g-4">
             @foreach (var course in Model)
             {
-                <div class="col-md-4">
+                <div class="col-sm-6 col-lg-4">
                     <div class="course-card h-100">
                         <div class="p-4">
                             <span class="badge bg-primary-subtle text-primary mb-3">@course.Category</span>
@@ -121,7 +121,7 @@
         </div>
 
         <div class="row g-4">
-            <div class="col-md-4">
+            <div class="col-sm-6 col-lg-3">
                 <div class="course-card h-100">
                     <div class="p-4">
                         <div class="bg-primary-subtle text-primary rounded-3 d-inline-flex p-3 mb-4">
@@ -134,7 +134,7 @@
                     </div>
                 </div>
             </div>
-            <div class="col-md-4">
+            <div class="col-sm-6 col-lg-3">
                 <div class="course-card h-100">
                     <div class="p-4">
                         <div class="bg-primary-subtle text-primary rounded-3 d-inline-flex p-3 mb-4">
@@ -147,7 +147,7 @@
                     </div>
                 </div>
             </div>
-            <div class="col-md-4">
+            <div class="col-sm-6 col-lg-3">
                 <div class="course-card h-100">
                     <div class="p-4">
                         <div class="bg-primary-subtle text-primary rounded-3 d-inline-flex p-3 mb-4">
@@ -160,7 +160,7 @@
                     </div>
                 </div>
             </div>
-            <div class="col-md-4">
+            <div class="col-sm-6 col-lg-3">
                 <div class="course-card h-100">
                     <div class="p-4">
                         <div class="bg-primary-subtle text-primary rounded-3 d-inline-flex p-3 mb-4">

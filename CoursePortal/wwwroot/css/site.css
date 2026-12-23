@@ -18,9 +18,19 @@ html {
 }
 
 body {
-  margin-bottom: 60px;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
   background: #f6f8fb;
   color: #1f2937;
+}
+
+main {
+  flex: 1 0 auto;
+}
+
+.footer {
+  flex-shrink: 0;
 }
 
 .navbar {
@@ -31,6 +41,13 @@ body {
   white-space: nowrap;
   word-break: normal;
   text-align: left;
+}
+
+.user-menu .dropdown-toggle {
+  max-width: 11rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .footer {
@@ -302,6 +319,7 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
   gap: 0.75rem;
   padding: 1rem 1.2rem;
   background: #f8fafc;
@@ -389,4 +407,122 @@ body {
 .mark-pending {
   color: #6b7280;
   font-weight: 600;
+}
+
+/* ============================================================
+   Bootstrap 5.2/5.3 utilities missing from bundled Bootstrap 5.1
+   ============================================================ */
+.bg-primary-subtle { background-color: #cfe2ff !important; }
+.bg-secondary-subtle { background-color: #e2e3e5 !important; }
+.bg-success-subtle { background-color: #d1e7dd !important; }
+.bg-danger-subtle { background-color: #f8d7da !important; }
+.bg-warning-subtle { background-color: #fff3cd !important; }
+.bg-info-subtle { background-color: #cff4fc !important; }
+.bg-light-subtle { background-color: #fcfcfd !important; }
+.bg-dark-subtle { background-color: #ced4da !important; }
+
+.border-primary-subtle { border-color: #9ec5fe !important; }
+.border-secondary-subtle { border-color: #c4c8cb !important; }
+.border-success-subtle { border-color: #a3cfbb !important; }
+.border-danger-subtle { border-color: #ea868f !important; }
+.border-warning-subtle { border-color: #ffe69c !important; }
+.border-info-subtle { border-color: #9eeaf9 !important; }
+
+.text-primary-emphasis { color: #052c65 !important; }
+.text-secondary-emphasis { color: #2b2f32 !important; }
+.text-success-emphasis { color: #0a3622 !important; }
+.text-danger-emphasis { color: #58151c !important; }
+.text-warning-emphasis { color: #664d03 !important; }
+.text-info-emphasis { color: #055160 !important; }
+.text-dark-emphasis { color: #1a1d20 !important; }
+
+.min-vh-75 { min-height: 75vh; }
+
+/* ============================================================
+   Responsive enhancements (tablet & mobile)
+   ============================================================ */
+@media (max-width: 991.98px) {
+  .display-3 { font-size: calc(1.7rem + 1.6vw); }
+  .display-5 { font-size: calc(1.55rem + 1.3vw); }
+  .display-6 { font-size: calc(1.45rem + 1vw); }
+}
+
+@media (max-width: 767.98px) {
+  .display-3 { font-size: 2.1rem; }
+  .display-5 { font-size: 1.9rem; }
+  .display-6 { font-size: 1.65rem; }
+
+  .py-5 { padding-top: 2rem !important; padding-bottom: 2rem !important; }
+  .page-hero,
+  .admin-hero {
+    padding-top: 2rem !important;
+    padding-bottom: 2rem !important;
+  }
+
+  .stat-tile,
+  .admin-stat,
+  .mark-tile,
+  .notice-card {
+    padding: 0.9rem 1rem;
+  }
+
+  .stat-tile h2,
+  .admin-stat h2,
+  .mark-tile h2 {
+    font-size: 1.5rem;
+  }
+
+  .course-chat-log {
+    min-height: 260px;
+    max-height: 62vh;
+    padding: 0.9rem;
+  }
+
+  .chat-bubble {
+    max-width: 86%;
+    padding: 0.6rem 0.8rem;
+  }
+
+  .chat-avatar {
+    width: 32px;
+    height: 32px;
+    font-size: 0.7rem;
+  }
+
+  .chat-composer {
+    padding: 0.75rem 0.9rem 0.9rem;
+  }
+
+  .mark-input { max-width: 5rem; }
+  .mark-total-cell { min-width: 5rem; }
+
+  .mark-total-badge {
+    min-width: 3.5rem;
+    padding: 0.2rem 0.55rem;
+    font-size: 0.8rem;
+  }
+
+  .app-nav-row .btn {
+    padding: 0.3rem 0.65rem;
+    font-size: 0.85rem;
+  }
+
+  .table { font-size: 0.92rem; }
+  .table .btn-sm {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.8rem;
+  }
+
+  .navbar-brand { font-size: 1.35rem; }
+  .navbar-toggler { border-color: #dee2e6; }
+}
+
+@media (max-width: 575.98px) {
+  .hero-actions .btn {
+    width: 100%;
+  }
+
+  .chat-row {
+    gap: 0.5rem;
+  }
 }

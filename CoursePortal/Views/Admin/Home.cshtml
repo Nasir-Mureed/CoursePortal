@@ -35,37 +35,41 @@
         <div class="col-lg-6">
             <h3 class="fw-bold mb-3">Courses</h3>
             <div class="card border shadow-sm rounded-4 overflow-hidden">
-                <table class="table mb-0">
-                    <tbody>
-                    @foreach (var course in Model.Courses)
-                    {
-                        <tr>
-                            <td class="fw-semibold">@course.CourseName</td>
-                            <td>@course.CourseCode</td>
-                            <td class="text-end">
-                                <a asp-action="Course" asp-route-id="@course.CourseId">Open</a>
-                            </td>
-                        </tr>
-                    }
-                    </tbody>
-                </table>
+                <div class="table-responsive">
+                    <table class="table mb-0">
+                        <tbody>
+                        @foreach (var course in Model.Courses)
+                        {
+                            <tr>
+                                <td class="fw-semibold">@course.CourseName</td>
+                                <td>@course.CourseCode</td>
+                                <td class="text-end">
+                                    <a asp-action="Course" asp-route-id="@course.CourseId">Open</a>
+                                </td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </div>
         <div class="col-lg-6">
             <h3 class="fw-bold mb-3">Recent enrollments</h3>
             <div class="card border shadow-sm rounded-4 overflow-hidden">
-                <table class="table mb-0">
-                    <tbody>
-                    @foreach (var item in Model.RecentEnrollments)
-                    {
-                        <tr>
-                            <td>@item.StudentName</td>
-                            <td>@item.CourseName</td>
-                            <td><span class="badge bg-secondary">@item.Status</span></td>
-                        </tr>
-                    }
-                    </tbody>
-                </table>
+                <div class="table-responsive">
+                    <table class="table mb-0">
+                        <tbody>
+                        @foreach (var item in Model.RecentEnrollments)
+                        {
+                            <tr>
+                                <td>@item.StudentName</td>
+                                <td>@item.CourseName</td>
+                                <td><span class="badge bg-secondary">@item.Status</span></td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </div>
         <div class="col-lg-6">

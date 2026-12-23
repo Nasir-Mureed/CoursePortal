@@ -1,7 +1,7 @@
 @{
     var action = ViewContext.RouteData.Values["action"]?.ToString();
 }
-<div class="d-flex flex-wrap gap-2 mb-4">
+<div class="app-nav-row d-flex flex-wrap gap-2 mb-4">
     <a class="btn btn-sm @(action == "Home" ? "btn-dark" : "btn-outline-dark")" asp-controller="Admin" asp-action="Home">Overview</a>
     <a class="btn btn-sm @(action == "Users" ? "btn-dark" : "btn-outline-dark")" asp-controller="Admin" asp-action="Users">Users</a>
     <a class="btn btn-sm @(action is "Mentors" or "Mentor" ? "btn-dark" : "btn-outline-dark")" asp-controller="Admin" asp-action="Mentors">Mentors</a>

@@ -36,32 +36,34 @@
 
     <h3 class="fw-bold mb-3">Pending requests</h3>
     <div class="card border shadow-sm rounded-4 overflow-hidden mb-5">
-        <table class="table mb-0 align-middle">
-            <tbody>
-            @if (!Model.PendingRequests.Any())
-            {
-                <tr><td class="text-secondary p-4">No pending requests.</td></tr>
-            }
-            @foreach (var item in Model.PendingRequests)
-            {
-                <tr>
-                    <td class="fw-semibold">@item.StudentName</td>
-                    <td class="text-end">
-                        <form asp-action="Approve" method="post" class="d-inline">
-                            @Html.AntiForgeryToken()
-                            <input type="hidden" name="enrollmentId" value="@item.EnrollmentId"/>
-                            <button class="btn btn-sm btn-success" type="submit">Approve</button>
-                        </form>
-                        <form asp-action="Reject" method="post" class="d-inline">
-                            @Html.AntiForgeryToken()
-                            <input type="hidden" name="enrollmentId" value="@item.EnrollmentId"/>
-                            <button class="btn btn-sm btn-outline-danger" type="submit">Reject</button>
-                        </form>
-                    </td>
-                </tr>
-            }
-            </tbody>
-        </table>
+        <div class="table-responsive">
+            <table class="table mb-0 align-middle">
+                <tbody>
+                @if (!Model.PendingRequests.Any())
+                {
+                    <tr><td class="text-secondary p-4">No pending requests.</td></tr>
+                }
+                @foreach (var item in Model.PendingRequests)
+                {
+                    <tr>
+                        <td class="fw-semibold">@item.StudentName</td>
+                        <td class="text-end">
+                            <form asp-action="Approve" method="post" class="d-inline">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="enrollmentId" value="@item.EnrollmentId"/>
+                                <button class="btn btn-sm btn-success" type="submit">Approve</button>
+                            </form>
+                            <form asp-action="Reject" method="post" class="d-inline">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="enrollmentId" value="@item.EnrollmentId"/>
+                                <button class="btn btn-sm btn-outline-danger" type="submit">Reject</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
     </div>
 
     <h3 class="fw-bold mb-3">Add student</h3>
@@ -88,7 +90,8 @@
 
     <h3 class="fw-bold mb-3">Enrollments and marks</h3>
     <div class="mark-sheet-shell mb-5">
-        <table class="table mark-entry-table mb-0 align-middle">
+        <div class="table-responsive">
+            <table class="table mark-entry-table mb-0 align-middle">
             <thead>
             <tr>
                 <th>Student</th>
@@ -123,7 +126,8 @@
                 </tr>
             }
             </tbody>
-        </table>
+            </table>
+        </div>
     </div>
     <p class="mb-5"><a asp-controller="Course" asp-action="Marks" asp-route-id="@Model.Course.CourseId">Enter or update marks</a></p>
 

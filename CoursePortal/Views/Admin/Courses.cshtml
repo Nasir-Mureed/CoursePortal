@@ -20,30 +20,32 @@
         <div class="alert alert-success rounded-3">@TempData["Success"]</div>
     }
     <div class="card border shadow-sm rounded-4 overflow-hidden">
-        <table class="table table-hover mb-0 align-middle">
-            <thead class="table-light">
-            <tr>
-                <th>Course</th>
-                <th>Code</th>
-                <th>Category</th>
-                <th>Status</th>
-                <th></th>
-            </tr>
-            </thead>
-            <tbody>
-            @foreach (var course in Model)
-            {
+        <div class="table-responsive">
+            <table class="table table-hover mb-0 align-middle">
+                <thead class="table-light">
                 <tr>
-                    <td class="fw-semibold">@course.CourseName</td>
-                    <td>@course.CourseCode</td>
-                    <td>@course.Category</td>
-                    <td>@(course.IsActive ? "Active" : "Inactive")</td>
-                    <td class="text-end">
-                        <a class="btn btn-sm btn-outline-dark" asp-action="Course" asp-route-id="@course.CourseId">Control</a>
-                    </td>
+                    <th>Course</th>
+                    <th>Code</th>
+                    <th>Category</th>
+                    <th>Status</th>
+                    <th></th>
                 </tr>
-            }
-            </tbody>
-        </table>
+                </thead>
+                <tbody>
+                @foreach (var course in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold">@course.CourseName</td>
+                        <td>@course.CourseCode</td>
+                        <td>@course.Category</td>
+                        <td>@(course.IsActive ? "Active" : "Inactive")</td>
+                        <td class="text-end">
+                            <a class="btn btn-sm btn-outline-dark" asp-action="Course" asp-route-id="@course.CourseId">Control</a>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
     </div>
 </div>

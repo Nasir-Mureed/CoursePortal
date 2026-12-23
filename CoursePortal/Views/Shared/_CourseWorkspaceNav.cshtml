@@ -5,7 +5,7 @@
     var isMentor = ViewBag.IsMentor as bool? ?? false;
 }
 
-<div class="d-flex flex-wrap gap-2">
+<div class="app-nav-row d-flex flex-wrap gap-2">
     @if (isAdmin)
     {
         <a class="btn btn-outline-secondary btn-sm" asp-controller="Admin" asp-action="Course" asp-route-id="@courseId">Control</a>

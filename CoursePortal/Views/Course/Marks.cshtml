@@ -127,28 +127,28 @@
     {
         var marks = Model.StudentMarks;
         <div class="row g-3 mb-4">
-            <div class="col-md-3">
+            <div class="col-6 col-md-3">
                 <div class="mark-tile sectional">
                     <small>Sectional · 25%</small>
                     <h2>@CourseMarks.FormatOutOf(marks.SectionalMarks, CourseMarks.SectionalMax)</h2>
                     <div class="mark-bar"><span style="width:@CourseMarks.Percent(marks.SectionalMarks, CourseMarks.SectionalMax)%"></span></div>
                 </div>
             </div>
-            <div class="col-md-3">
+            <div class="col-6 col-md-3">
                 <div class="mark-tile midterm">
                     <small>Midterm · 35%</small>
                     <h2>@CourseMarks.FormatOutOf(marks.MidtermMarks, CourseMarks.MidtermMax)</h2>
                     <div class="mark-bar"><span style="width:@CourseMarks.Percent(marks.MidtermMarks, CourseMarks.MidtermMax)%"></span></div>
                 </div>
             </div>
-            <div class="col-md-3">
+            <div class="col-6 col-md-3">
                 <div class="mark-tile final">
                     <small>Final term · 40%</small>
                     <h2>@CourseMarks.FormatOutOf(marks.FinalMarks, CourseMarks.FinalMax)</h2>
                     <div class="mark-bar"><span style="width:@CourseMarks.Percent(marks.FinalMarks, CourseMarks.FinalMax)%"></span></div>
                 </div>
             </div>
-            <div class="col-md-3">
+            <div class="col-6 col-md-3">
                 <div class="mark-tile total">
                     <small>Total · 100%</small>
                     <h2>@(marks.TotalMarks == null ? "Pending" : CourseMarks.FormatOutOf(marks.TotalMarks, CourseMarks.TotalMax))</h2>
